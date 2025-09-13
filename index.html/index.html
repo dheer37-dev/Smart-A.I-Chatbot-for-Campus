@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🤖 Smart Campus AI Assistant</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .chat-container {
+      width: 95%;
+      max-width: 500px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: fadeIn 1s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: scale(0.9);}
+      to {opacity: 1; transform: scale(1);}
+    }
+    .chat-header {
+      background: rgba(0,0,0,0.3);
+      padding: 15px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 1.2em;
+      color: #ffdf91;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      letter-spacing: 1px;
+    }
+    .chat-box {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+    }
+    .message {
+      margin: 10px 0;
+      max-width: 80%;
+      padding: 10px 14px;
+      border-radius: 15px;
+      line-height: 1.4;
+      animation: slideIn 0.3s ease-in-out;
+    }
+    @keyframes slideIn {
+      from {opacity: 0; transform: translateY(10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+    .user { background: #4fa3ff; align-self: flex-end; border-bottom-right-radius: 5px; }
+    .bot { background: #444; border-bottom-left-radius: 5px; }
+    .input-box {
+      display: flex;
+      border-top: 1px solid rgba(255,255,255,0.2);
+    }
+    .input-box input {
+      flex: 1;
+      padding: 15px;
+      border: none;
+      outline: none;
+      font-size: 1em;
+      border-radius: 0;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+    .input-box button {
+      padding: 15px;
+      border: none;
+      background: #4fa3ff;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .input-box button:hover { background: #357ae8; }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">🤖 Smart Campus AI Assistant</div>
+    <div class="chat-box" id="chatBox"></div>
+    <div class="input-box">
+      <input type="text" id="userInput" placeholder="Ask me about your campus..." />
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById('chatBox');
+
+    const knowledgeBase = {
+      "library": "📚 The campus library is open from 9 AM to 8 PM. It has Wi-Fi, quiet zones, and e-book facilities.",
+      "canteen": "🍴 The canteen offers snacks, meals, and drinks from 8 AM to 7 PM daily.",
+      "bus": "🚌 Campus buses start at 7 AM and the last trip is at 9 PM. Check notice boards for routes!",
+      "labs": "🔬 We have advanced AI/ML, robotics, and IoT labs. Lab access is 9 AM to 6 PM.",
+      "sports": "⚽ Our sports complex has cricket, basketball, football, and a gym open till 8 PM."
+    };
+
+    const genericReplies = [
+      "🤖 Interesting… let me process that and update my knowledge!",
+      "🧠 I don’t know yet, but I’m becoming smarter with every question!",
+      "💡 Fascinating! That’s not in my database yet, but I’ll remember this.",
+      "✨ Hmm, I’ll need to gather more data on that. Great question!",
+      "🔍 I’m still learning… could you share more so I can grow smarter?",
+      "🤔 That’s new! Thanks for helping me improve my brain."
+    ];
+
+    function createMessage(text, sender) {
+      const msg = document.createElement('div');
+      msg.classList.add('message', sender);
+      msg.innerText = text;
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('userInput');
+      const userText = input.value.trim();
+      if (userText === "") return;
+
+      createMessage(userText, 'user');
+      input.value = "";
+
+      setTimeout(() => {
+        const response = getBotResponse(userText);
+        typeMessage(response, 'bot');
+      }, 500);
+    }
+
+    function getBotResponse(userText) {
+      userText = userText.toLowerCase().trim();
+
+      // Check greetings first
+      if (userText.includes("hi") || userText.includes("hello") || userText.includes("hey")) {
+        return "👋 Hi! How can I help you today?";
+      }
+
+      // Check knowledge base
+      for (let key in knowledgeBase) {
+        if (userText.includes(key)) {
+          return knowledgeBase[key];
+        }
+      }
+
+      // Generic fallback
+      return genericReplies[Math.floor(Math.random() * genericReplies.length)];
+    }
+
+    function typeMessage(text, sender) {
+      let i = 0;
+      let message = "";
+      const typingInterval = setInterval(() => {
+        message += text.charAt(i);
+        if (i === 0) createMessage("", sender);
+        chatBox.lastChild.innerText = message;
+        i++;
+        if (i > text.length) clearInterval(typingInterval);
+      }, 30);
+    }
+
+    // Auto greeting
+    window.onload = () => {
+      typeMessage("👋 Hi! I’m your Smart Campus AI Assistant. Ask me anything about your college!", 'bot');
+    };
+  </script>
+</body>
+</html>
